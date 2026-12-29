@@ -1,0 +1,7 @@
+---
+// Full-width background band. tone: b1 (light green), b2 (darker brown), b3 (light brown)
+const { id, tone } = Astro.props;
+---
+<div class={`band ${tone}`} id={id}>
+  <div class="wrap"><slot /></div>
+</div>

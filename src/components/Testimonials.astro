@@ -1,0 +1,16 @@
+---
+import { content } from '../config/content';
+const c = content.testimonials;
+---
+<section>
+  <h1>{c.title}</h1>
+  <div class="grid two">
+    {c.items.map((t) => (
+      <div class="card">
+        <p>&ldquo;{t.quote}&rdquo;</p>
+        <p><strong>{t.name}</strong></p>
+      </div>
+    ))}
+  </div>
+  <p style="margin-top:12px;font-size:.92rem">{c.note}</p>
+</section>

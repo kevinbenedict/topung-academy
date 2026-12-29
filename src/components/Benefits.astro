@@ -1,0 +1,25 @@
+---
+import { client } from '../config/client';
+import { content } from '../config/content';
+import Icon from './Icon.astro';
+const c = content.benefits;
+---
+<section>
+  <h1>{c.title}</h1>
+  <div class="grid four benefits">
+    {c.items.map((b) => (
+      <div class="card">
+        <Icon d={b.icon} />
+        <h2>{b.title}</h2>
+        <p>{b.text}</p>
+      </div>
+    ))}
+  </div>
+  <p style="margin-top:16px">{c.note}</p>
+</section>
+{client.sections.stats && (
+  <section class="facts grid two">
+    {client.stats.map((s) => <div><b>{s.value}</b>{s.label}</div>)}
+    {client.statsNote && <div class="note">{client.statsNote}</div>}
+  </section>
+)}

@@ -1,0 +1,13 @@
+---
+import { content } from '../config/content';
+const c = content.faq;
+---
+<section>
+  <h1>{c.title}</h1>
+  {c.items.map((f) => (
+    <details>
+      <summary>{f.q}</summary>
+      <p>{f.a}</p>
+    </details>
+  ))}
+</section>

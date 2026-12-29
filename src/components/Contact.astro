@@ -1,0 +1,31 @@
+---
+import { client } from '../config/client';
+import { content } from '../config/content';
+import { waLink } from '../lib/wa';
+import Icon from './Icon.astro';
+const k = client.contact;
+const c = content.contact;
+---
+<section class="grid two kt">
+  <div>
+    <h1>{c.title}</h1>
+    <p>{c.text}</p>
+    <div class="btns"><a class="btn" href={waLink()} target="_blank" rel="noopener">{c.ctaLabel}</a></div>
+  </div>
+  <div class="card">
+    <div class="frow kr"><Icon name="pin" class="ic" /><div><strong>{c.labels.location}</strong><p>{k.address}</p></div></div>
+    <div class="frow kr sep"><Icon name="clock" class="ic" /><div><strong>{c.labels.hours}</strong><p>{k.hours.map((h, i) => <>{i > 0 && <br />}{h}</>)}</p></div></div>
+    <div class="frow kr sep"><Icon name="phone" class="ic" /><div><strong>{c.labels.phone}</strong><p><a href={`tel:${k.phoneLink}`}>{k.phoneDisplay}</a></p></div></div>
+    <div class="frow kr sep"><Icon name="mail" class="ic" /><div><strong>{c.labels.email}</strong><p><a href={`mailto:${k.email}`}>{k.email}</a></p></div></div>
+  </div>
+</section>
+{client.sections.map && (
+  <section>
+    <h2>{c.mapTitle}</h2>
+    <div class="mapbox">
+      <p>{c.mapLoading}</p>
+      <iframe title={c.mapIframeTitle} src={k.mapsEmbedUrl} allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="btns"><a class="btn alt" href={k.mapsUrl} target="_blank" rel="noopener">{c.mapButton}</a></div>
+  </section>
+)}

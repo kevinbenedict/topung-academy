@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import Hero from '../components/Hero.astro';
+import Intro from '../components/Intro.astro';
+import Benefits from '../components/Benefits.astro';
+import Caution from '../components/Caution.astro';
+import About from '../components/About.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import { client } from '../config/client';
+
+// ORDER OF SECTIONS. Each one is a full-width band. The id is the menu anchor.
+// Background tones alternate automatically; the contact band is always the darker brown.
+const all = [
+  { id: 'apa-itu', on: client.sections.intro, Comp: Intro },
+  { id: 'manfaat', on: client.sections.benefits, Comp: Benefits },
+  { id: 'perhatian', on: client.sections.caution, Comp: Caution },
+  { id: 'tentang', on: client.sections.about, Comp: About },
+  { id: 'testimoni', on: client.sections.testimonials, Comp: Testimonials },
+  { id: 'faq', on: client.sections.faq, Comp: Faq },
+  { id: 'kontak', on: client.sections.contact, Comp: Contact },
+];
+const list = all.filter((b) => b.on);
+
+// Alternate light green / light brown counting back from the end.
+const cycle = ['b1', 'b3'];
+let k = 0;
+const tones: string[] = [];
+for (let i = list.length - 1; i >= 0; i--) {
+  tones[i] = list[i].id === 'kontak' ? 'b2' : cycle[k++ % 2];
+}
+---
+<Base>
+  <Hero />
+  <main>
+    {list.map(({ id, Comp }, i) => (
+      <Band id={id} tone={tones[i]}><Comp /></Band>
+    ))}
+  </main>
+</Base>

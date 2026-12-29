@@ -1,0 +1,126 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import interUrl from '../assets/fonts/inter-400.woff?url';
+import displayUrl from '../assets/fonts/newsreader-display-700.woff?url';
+import { client } from '../config/client';
+import { content } from '../config/content';
+import { images } from '../config/images';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean; // hide this page from search engines
+  bare?: boolean; // no header/footer/WhatsApp (used by the 404 page)
+}
+const { title = client.site.title, description = client.site.description, noindex = false, bare = false } = Astro.props;
+
+const k = client.contact;
+const s = client.seo;
+const t = client.theme;
+const hide = s.noindex || noindex;
+
+// html:root beats the light defaults in global.css but not the dark-mode rules.
+const themeCss = `html:root{--bg:${t.bg};--card:${t.card};--text:${t.text};--head:${t.head};--deep:${t.deep};--sage:${t.sage};--soft:${t.soft};--clay:${t.clay};--line:${t.line};--b1:${t.band1};--b2:${t.band2};--b3:${t.band3}}`;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+const site = Astro.site;
+const canonical = site ? new URL(Astro.url.pathname, site).href : undefined;
+
+const heroBg = await getImage({ src: images.hero, width: 1800, format: 'webp', quality: 70 });
+const og = await getImage({ src: images.og ?? images.hero, width: 1200, height: 630, fit: 'cover', position: 'right', format: 'jpg' });
+const ogImage = site ? new URL(og.src, site).href : undefined;
+
+// Structured data for Google (local business). Everything comes from client.ts.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': s.businessType,
+  name: client.brand.name,
+  description: client.site.description,
+  url: canonical,
+  image: ogImage ? [ogImage] : undefined,
+  telephone: k.phoneLink,
+  email: k.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: k.addressParts.street,
+    addressLocality: k.addressParts.city,
+    addressRegion: k.addressParts.region,
+    postalCode: k.addressParts.postalCode,
+    addressCountry: s.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: k.geo.latitude, longitude: k.geo.longitude },
+  hasMap: k.mapsUrl,
+  openingHoursSpecification: k.hoursSpec.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: h.days,
+    opens: h.opens,
+    closes: h.closes,
+  })),
+  employee: { '@type': 'Person', name: client.practitioner.name, jobTitle: client.practitioner.role },
+  sameAs: s.sameAs.length ? s.sameAs : undefined,
+  inLanguage: client.site.lang,
+};
+
+// Build-time reminders (shown in the build log only).
+if (import.meta.env.PROD) {
+  const strings = (o: unknown): string[] =>
+    typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : [];
+  const warn: string[] = [];
+  if (!site) warn.push('SITE_URL is not set: canonical, sitemap and social image addresses are skipped.');
+  if (s.noindex) warn.push('noindex is ON: search engines will not list this site.');
+  if (client.site.title.length > 65) warn.push(`Title is ${client.site.title.length} characters (aim for 65 or fewer).`);
+  if (client.site.description.length > 160) warn.push(`Description is ${client.site.description.length} characters (aim for 160 or fewer).`);
+  if ([...strings(client), ...strings(content)].some((x) => /\[[^\]]+\]/.test(x))) warn.push('Placeholders in [square brackets] are still in the config.');
+  warn.forEach((m) => console.warn('[SEO check] ' + m));
+}
+---
+<!doctype html>
+<html lang={client.site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hide
+      ? <meta name="robots" content="noindex, nofollow" />
+      : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta name="theme-color" content={t.bg} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={client.brand.name} />
+    <meta property="og:locale" content={s.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    {ogImage && <meta property="og:image:alt" content={content.hero.imageAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <link rel="preload" href={interUrl} as="font" type="font/woff" crossorigin />
+    <link rel="preload" href={displayUrl} as="font" type="font/woff" crossorigin />
+    {!bare && <link rel="preload" as="image" href={heroBg.src} fetchpriority="high" />}
+
+    <style is:inline set:html={themeCss}></style>
+    {!bare && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    {!bare && <Header />}
+    <slot />
+    {!bare && <Footer />}
+    {!bare && <FloatingWhatsApp />}
+    <script>
+      import '../scripts/site.js';
+    </script>
+  </body>
+</html>

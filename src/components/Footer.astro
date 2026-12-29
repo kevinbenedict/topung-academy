@@ -1,0 +1,28 @@
+---
+import { client } from '../config/client';
+import { content } from '../config/content';
+import Icon from './Icon.astro';
+const k = client.contact;
+const f = content.footer;
+---
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><div class="fbrand">{client.brand.name}</div></div>
+      <div class="flinks">
+        <strong>{f.menuTitle}</strong>
+        {client.nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </div>
+      <div>
+        <strong>{f.contactTitle}</strong>
+        <div class="frow"><Icon name="pin" class="ic" /><span>{k.address}</span></div>
+        <div class="frow"><Icon name="phone" class="ic" /><a href={`tel:${k.phoneLink}`}>{k.phoneDisplay}</a></div>
+        <div class="frow"><Icon name="mail" class="ic" /><a href={`mailto:${k.email}`}>{k.email}</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="disc">{f.disclaimer}</p>
+    <p class="copy">&copy; {new Date().getFullYear()} {client.brand.name}. {f.copyright}</p>
+  </div>
+</footer>

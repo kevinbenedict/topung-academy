@@ -1,0 +1,10 @@
+---
+import { content } from '../config/content';
+const c = content.caution;
+---
+<section class="card warn">
+  <h1>{c.title}</h1>
+  <p>{c.intro}</p>
+  <ul>{c.items.map((i) => <li>{i}</li>)}</ul>
+  <p>{c.closing} <strong>{c.emergency}</strong></p>
+</section>

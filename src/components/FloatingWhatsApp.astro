@@ -1,0 +1,8 @@
+---
+import { content } from '../config/content';
+import { waLink } from '../lib/wa';
+import Icon from './Icon.astro';
+---
+<a class="btn float" href={waLink()} target="_blank" rel="noopener" aria-label={content.ui.whatsapp}>
+  <Icon name="whatsapp" class="wai" />
+</a>

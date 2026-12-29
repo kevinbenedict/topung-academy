@@ -1,0 +1,8 @@
+---
+import { content } from '../config/content';
+const c = content.intro;
+---
+<section class="grid two intro">
+  <h1>{c.title.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h1>
+  <div>{c.paragraphs.map((p) => <p>{p}</p>)}</div>
+</section>

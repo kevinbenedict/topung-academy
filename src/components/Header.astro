@@ -1,0 +1,13 @@
+---
+import { client } from '../config/client';
+import { content } from '../config/content';
+---
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#beranda">{client.brand.name}</a>
+    <button id="menu" aria-expanded="false" aria-controls="nav">{content.ui.menu}</button>
+    <nav id="nav">
+      {client.nav.map((n) => <a href={n.href}>{n.label}</a>)}
+    </nav>
+  </div>
+</header>

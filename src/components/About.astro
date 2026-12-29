@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import { client } from '../config/client';
+import { content } from '../config/content';
+import { images } from '../config/images';
+const c = content.about;
+const p = client.practitioner;
+const g = images.gallery;
+---
+<section class="grid two prak">
+  <div>
+    <h1>{c.title}</h1>
+    <h2>{p.name}</h2>
+    <p><strong>{p.role}</strong></p>
+    {c.paragraphs.map((t) => <p>{t}</p>)}
+  </div>
+  <div class="pf">
+    <Image src={images.practitioner.src} alt={images.practitioner.alt} widths={[480, 720, 900]} sizes="(min-width: 760px) 45vw, 100vw" />
+  </div>
+</section>
+{client.sections.gallery && g.length > 0 && (
+  <section aria-label={c.galleryLabel}>
+    <div class="car">
+      <div class="track" id="track" tabindex="0">
+        {g.map((img, i) => (
+          <Image src={img.src} alt={img.alt} widths={[640, 960, 1200]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+        ))}
+      </div>
+      <button class="cbtn prev" id="prev" aria-label={content.ui.prev}>&#8249;</button>
+      <button class="cbtn next" id="next" aria-label={content.ui.next}>&#8250;</button>
+      <div class="dots" id="dots">
+        {g.map((_, i) => <button class="dot" aria-label={`${content.ui.photo} ${i + 1}`}></button>)}
+      </div>
+    </div>
+  </section>
+)}

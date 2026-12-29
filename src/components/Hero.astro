@@ -1,0 +1,24 @@
+---
+import { getImage } from 'astro:assets';
+import { content } from '../config/content';
+import { images } from '../config/images';
+import { waLink } from '../lib/wa';
+
+const c = content.hero;
+const bg = await getImage({ src: images.hero, width: 1800, format: 'webp', quality: 70 });
+---
+<section class="hero" id="hero" style={`--img:url("${bg.src}")`}>
+  <div class="wrap">
+    <div class="grid two">
+      <div>
+        <h1>{c.headline}</h1>
+        <p>{c.text}</p>
+        <div class="btns">
+          <a class="btn" href={c.primaryCta.href}>{c.primaryCta.label}</a>
+          <a class="btn alt" href={waLink()} target="_blank" rel="noopener">{c.secondaryCtaLabel}</a>
+        </div>
+      </div>
+      <div></div>
+    </div>
+  </div>
+</section>

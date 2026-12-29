@@ -1,0 +1,18 @@
+---
+// Use <Icon name="pin" /> for built-in icons, or <Icon d="M..." /> for custom path data.
+const paths: Record<string, string[]> = {
+  pin: ['M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5'],
+  clock: ['M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2'],
+  phone: ['M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z'],
+  mail: ['M3 6h18v12H3zM3 7l9 7 9-7'],
+  whatsapp: [
+    'M12 3a9 9 0 00-7.7 13.6L3 21l4.5-1.2A9 9 0 1012 3z',
+    'M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-.9.9c-1-.4-2-1.4-2.4-2.4l.9-.9-1-2z',
+  ],
+};
+const { name, d, class: cls } = Astro.props;
+const list: string[] = d ? [d] : paths[name] ?? [];
+---
+<svg class={cls} viewBox="0 0 24 24" aria-hidden="true">
+  {list.map((p) => <path d={p} />)}
+</svg>
